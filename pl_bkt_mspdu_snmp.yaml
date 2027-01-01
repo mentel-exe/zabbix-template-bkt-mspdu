@@ -2,7 +2,7 @@ zabbix_export:
   version: '7.4'
   template_groups:
     - uuid: 7df96b18c230490a9a0a9e2307226338
-      name: Templates/Power
+      name: Templates/BKT_Mentel
   templates:
     - uuid: 3f1b8a2c9d4e4b7a8c152e6f9a0b1c23
       template: 'SNMP Listwa MSPDU BKT'
@@ -180,7 +180,8 @@ zabbix_export:
                       var ms = s.match(/(\d+)\s*(?:s|sec)/i);        if (ms) se = parseInt(ms[1], 10);
                   }
                   var total = d * 86400 + h * 3600 + mi * 60 + se;
-                  if (total === 0 && /^\d+$/.test(s)) { total = parseInt(s, 10); }
+                  if (/^\d+$/.test(s)) return Number(s);
+                  if (!/\d+\s*(?:d|h|m|s|godz|dzie)/i.test(s) && !mt) throw new Error('Invalid uptime');
                   return total;
           master_item:
             key: mspdu.device.uptime
@@ -387,7 +388,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a01
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp1,5m)>{$MSPDU.OUTLET.TEMP.MAX} and {$MSPDU.SENSOR1.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp1,5m)<{$MSPDU.OUTLET.TEMP.MAX}-2'
+              recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp1,5m)<{$MSPDU.OUTLET.TEMP.MAX}-2) or {$MSPDU.SENSOR1.ENABLED}=0'
               name: 'MSPDU: Czujnik 1 - temperatura za wysoka (>{$MSPDU.OUTLET.TEMP.MAX}C)'
               event_name: 'MSPDU: Czujnik 1 - {ITEM.VALUE1} C'
               priority: AVERAGE
@@ -397,7 +398,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a02
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp1,5m)<{$MSPDU.OUTLET.TEMP.MIN} and {$MSPDU.SENSOR1.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'min(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp1,5m)>{$MSPDU.OUTLET.TEMP.MIN}+2'
+              recovery_expression: '(min(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp1,5m)>{$MSPDU.OUTLET.TEMP.MIN}+2) or {$MSPDU.SENSOR1.ENABLED}=0'
               name: 'MSPDU: Czujnik 1 - temperatura za niska (<{$MSPDU.OUTLET.TEMP.MIN}C)'
               priority: WARNING
               tags:
@@ -420,7 +421,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a03
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp2,5m)>{$MSPDU.OUTLET.TEMP.MAX} and {$MSPDU.SENSOR2.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp2,5m)<{$MSPDU.OUTLET.TEMP.MAX}-2'
+              recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp2,5m)<{$MSPDU.OUTLET.TEMP.MAX}-2) or {$MSPDU.SENSOR2.ENABLED}=0'
               name: 'MSPDU: Czujnik 2 - temperatura za wysoka (>{$MSPDU.OUTLET.TEMP.MAX}C)'
               event_name: 'MSPDU: Czujnik 2 - {ITEM.VALUE1} C'
               priority: AVERAGE
@@ -430,7 +431,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a04
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp2,5m)<{$MSPDU.OUTLET.TEMP.MIN} and {$MSPDU.SENSOR2.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'min(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp2,5m)>{$MSPDU.OUTLET.TEMP.MIN}+2'
+              recovery_expression: '(min(/SNMP Listwa MSPDU BKT/mspdu.sensor.temp2,5m)>{$MSPDU.OUTLET.TEMP.MIN}+2) or {$MSPDU.SENSOR2.ENABLED}=0'
               name: 'MSPDU: Czujnik 2 - temperatura za niska (<{$MSPDU.OUTLET.TEMP.MIN}C)'
               priority: WARNING
               tags:
@@ -453,7 +454,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a05
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum1,10m)>{$MSPDU.OUTLET.HUM.MAX} and {$MSPDU.SENSOR1.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum1,10m)<{$MSPDU.OUTLET.HUM.MAX}-5'
+              recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum1,10m)<{$MSPDU.OUTLET.HUM.MAX}-5) or {$MSPDU.SENSOR1.ENABLED}=0'
               name: 'MSPDU: Czujnik 1 - wilgotnosc za wysoka (>{$MSPDU.OUTLET.HUM.MAX}%)'
               event_name: 'MSPDU: Czujnik 1 - wilgotnosc {ITEM.VALUE1}%'
               priority: AVERAGE
@@ -463,7 +464,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a06
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum1,10m)<{$MSPDU.HUM.MIN} and {$MSPDU.SENSOR1.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'min(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum1,10m)>{$MSPDU.HUM.MIN}+5'
+              recovery_expression: '(min(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum1,10m)>{$MSPDU.HUM.MIN}+5) or {$MSPDU.SENSOR1.ENABLED}=0'
               name: 'MSPDU: Czujnik 1 - wilgotnosc za niska (<{$MSPDU.HUM.MIN}%)'
               priority: WARNING
               tags:
@@ -486,7 +487,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a07
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum2,10m)>{$MSPDU.OUTLET.HUM.MAX} and {$MSPDU.SENSOR2.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum2,10m)<{$MSPDU.OUTLET.HUM.MAX}-5'
+              recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum2,10m)<{$MSPDU.OUTLET.HUM.MAX}-5) or {$MSPDU.SENSOR2.ENABLED}=0'
               name: 'MSPDU: Czujnik 2 - wilgotnosc za wysoka (>{$MSPDU.OUTLET.HUM.MAX}%)'
               event_name: 'MSPDU: Czujnik 2 - wilgotnosc {ITEM.VALUE1}%'
               priority: AVERAGE
@@ -496,7 +497,7 @@ zabbix_export:
             - uuid: c3a17f402b6d4e9d8a5b1c7e9f204a08
               expression: 'avg(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum2,10m)<{$MSPDU.HUM.MIN} and {$MSPDU.SENSOR2.ENABLED}=1'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'min(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum2,10m)>{$MSPDU.HUM.MIN}+5'
+              recovery_expression: '(min(/SNMP Listwa MSPDU BKT/mspdu.sensor.hum2,10m)>{$MSPDU.HUM.MIN}+5) or {$MSPDU.SENSOR2.ENABLED}=0'
               name: 'MSPDU: Czujnik 2 - wilgotnosc za niska (<{$MSPDU.HUM.MIN}%)'
               priority: WARNING
               tags:
@@ -581,7 +582,7 @@ zabbix_export:
                       if (m) {
                           var idx = m[1];
                           var nm = m[2];
-                          if (nm === '--' || nm === '') continue;
+                          if (nm.trim() === '--' || nm.trim() === '') nm = 'Outlet ' + idx;
                           if (seen[idx]) continue;
                           seen[idx] = true;
                           result.push({
@@ -590,6 +591,7 @@ zabbix_export:
                           });
                       }
                   }
+                  if (!result.length) throw new Error('No outlet names found in SNMP walk');
                   return JSON.stringify(result);
           item_prototypes:
             - uuid: 2c3d4e5f6a7b4c8d9e0f1a2b3c4d5e01
@@ -633,9 +635,13 @@ zabbix_export:
                       var re = new RegExp('\\.7\\.' + idx + '\\.0\\s*=\\s*STRING:\\s*"([^"]*)"');
                       for (var i = 0; i < lines.length; i++) {
                           var m = lines[i].match(re);
-                          if (m) return m[1].trim().toUpperCase();
+                          if (m) {
+                              var state = m[1].trim().toUpperCase();
+                              if (!state || state === '--') throw new Error('Invalid outlet state');
+                              return state;
+                          }
                       }
-                      return '';
+                      throw new Error('Outlet state missing');
               master_item:
                 key: mspdu.walk.outlet.switch.raw
               trigger_prototypes:
@@ -683,19 +689,21 @@ zabbix_export:
                       for (var i = 0; i < lines.length; i++) {
                           var m = lines[i].match(re);
                           if (m) {
-                              if (m[1] === '--') return 0;
-                              var v = parseFloat(m[1]);
-                              return isNaN(v) ? 0 : v;
+                              var raw = m[1].trim();
+                              if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw new Error('Invalid numeric SNMP value');
+                              var v = Number(raw);
+                              if (!isFinite(v) || v < 0) throw new Error('Invalid numeric SNMP value');
+                              return v;
                           }
                       }
-                      return 0;
+                      throw new Error('SNMP outlet value missing');
               master_item:
                 key: mspdu.walk.outlet.current.raw
               trigger_prototypes:
                 - uuid: b2e1d3c45f6a4b7c8d9e0f1a2b3c4d04
                   expression: '{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}>0 and min(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],3m)>{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}'
                   recovery_mode: RECOVERY_EXPRESSION
-                  recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}*0.9'
+                  recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}*0.9) or {$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}=0'
                   name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - PRZECIAZENIE pradowe'
                   event_name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - {ITEM.VALUE1} A'
                   priority: HIGH
@@ -708,7 +716,7 @@ zabbix_export:
                 - uuid: b2e1d3c45f6a4b7c8d9e0f1a2b3c4d03
                   expression: '{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}>0 and min(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],5m)>{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}*0.8'
                   recovery_mode: RECOVERY_EXPRESSION
-                  recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}*0.75'
+                  recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}*0.75) or {$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}=0'
                   name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - prad > 80% limitu'
                   event_name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - {ITEM.VALUE1} A'
                   priority: WARNING
@@ -718,7 +726,7 @@ zabbix_export:
                   dependencies:
                     - name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - PRZECIAZENIE pradowe'
                       expression: '{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}>0 and min(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],3m)>{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}'
-                      recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}*0.9'
+                      recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.outlet.current[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}*0.9) or {$MSPDU.OUTLET.CURRENT.MAX:"{#OUTLET_INDEX}"}=0'
                     - name: 'MSPDU: Brak danych SNMP - listwa nieosiagalna'
                       expression: 'nodata(/SNMP Listwa MSPDU BKT/mspdu.phase1.current,{$MSPDU.NODATA})=1'
               tags:
@@ -743,12 +751,14 @@ zabbix_export:
                       for (var i = 0; i < lines.length; i++) {
                           var m = lines[i].match(re);
                           if (m) {
-                              if (m[1] === '--') return 0;
-                              var v = parseFloat(m[1]);
-                              return isNaN(v) ? 0 : v;
+                              var raw = m[1].trim();
+                              if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw new Error('Invalid numeric SNMP value');
+                              var v = Number(raw);
+                              if (!isFinite(v) || v < 0) throw new Error('Invalid numeric SNMP value');
+                              return v;
                           }
                       }
-                      return 0;
+                      throw new Error('SNMP outlet value missing');
               master_item:
                 key: mspdu.walk.outlet.pf.raw
               trigger_prototypes:
@@ -778,7 +788,7 @@ zabbix_export:
               value_type: FLOAT
               trends: 90d
               units: W
-              params: 'last(//mspdu.outlet.current[{#OUTLET_INDEX}]) * last(//mspdu.phase1.voltage) * last(//mspdu.outlet.pf[{#OUTLET_INDEX}])'
+              params: '(last(//mspdu.outlet.current[{#OUTLET_INDEX}]) * last(//mspdu.phase1.voltage) * last(//mspdu.outlet.pf[{#OUTLET_INDEX}])) / ((count(//mspdu.outlet.current[{#OUTLET_INDEX}],5m)>0) and (count(//mspdu.phase1.voltage,5m)>0) and (count(//mspdu.outlet.pf[{#OUTLET_INDEX}],5m)>0))'
               description: |
                 Moc chwilowa gniazda {#OUTLET_INDEX} = Prad x Napiecie x PF, zaokraglona do W.
                 UWAGA: jesli listwa nie raportuje pradu per gniazdo, ta wartosc bedzie stale 0.
@@ -787,13 +797,13 @@ zabbix_export:
                   parameters:
                     - |
                       var v = parseFloat(value);
-                      if (isNaN(v)) return 0;
+                      if (!isFinite(v)) throw new Error('Invalid calculated power');
                       return Math.round(v);
               trigger_prototypes:
                 - uuid: b2e1d3c45f6a4b7c8d9e0f1a2b3c4d06
                   expression: '{$MSPDU.OUTLET.POWER.MAX:"{#OUTLET_INDEX}"}>0 and min(/SNMP Listwa MSPDU BKT/mspdu.outlet.power.w[{#OUTLET_INDEX}],5m)>{$MSPDU.OUTLET.POWER.MAX:"{#OUTLET_INDEX}"}'
                   recovery_mode: RECOVERY_EXPRESSION
-                  recovery_expression: 'max(/SNMP Listwa MSPDU BKT/mspdu.outlet.power.w[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.POWER.MAX:"{#OUTLET_INDEX}"}*0.9'
+                  recovery_expression: '(max(/SNMP Listwa MSPDU BKT/mspdu.outlet.power.w[{#OUTLET_INDEX}],5m)<{$MSPDU.OUTLET.POWER.MAX:"{#OUTLET_INDEX}"}*0.9) or {$MSPDU.OUTLET.POWER.MAX:"{#OUTLET_INDEX}"}=0'
                   name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - moc powyzej limitu'
                   event_name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - {ITEM.VALUE1} W'
                   priority: WARNING
@@ -806,7 +816,7 @@ zabbix_export:
                 - uuid: b2e1d3c45f6a4b7c8d9e0f1a2b3c4d09
                   expression: '{$MSPDU.OUTLET.POWER.MIN:"{#OUTLET_INDEX}"}>0 and max(/SNMP Listwa MSPDU BKT/mspdu.outlet.power.w[{#OUTLET_INDEX}],{$MSPDU.OUTLET.NOLOAD.PERIOD:"{#OUTLET_INDEX}"})<{$MSPDU.OUTLET.POWER.MIN:"{#OUTLET_INDEX}"} and last(/SNMP Listwa MSPDU BKT/mspdu.outlet.switch[{#OUTLET_INDEX}])="{$MSPDU.OUTLET.STATE.ON}"'
                   recovery_mode: RECOVERY_EXPRESSION
-                  recovery_expression: 'min(/SNMP Listwa MSPDU BKT/mspdu.outlet.power.w[{#OUTLET_INDEX}],5m)>={$MSPDU.OUTLET.POWER.MIN:"{#OUTLET_INDEX}"}'
+                  recovery_expression: '(min(/SNMP Listwa MSPDU BKT/mspdu.outlet.power.w[{#OUTLET_INDEX}],5m)>={$MSPDU.OUTLET.POWER.MIN:"{#OUTLET_INDEX}"}) or {$MSPDU.OUTLET.POWER.MIN:"{#OUTLET_INDEX}"}=0 or last(/SNMP Listwa MSPDU BKT/mspdu.outlet.switch[{#OUTLET_INDEX}])<>"{$MSPDU.OUTLET.STATE.ON}"'
                   name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - brak obciazenia mimo zalaczenia'
                   event_name: 'MSPDU: Gniazdo {#OUTLET_INDEX} ({#OUTLET_NAME}) - {ITEM.VALUE1} W przy stanie ON'
                   priority: WARNING
@@ -844,12 +854,14 @@ zabbix_export:
                       for (var i = 0; i < lines.length; i++) {
                           var m = lines[i].match(re);
                           if (m) {
-                              if (m[1] === '--') return 0;
-                              var v = parseFloat(m[1]);
-                              return isNaN(v) ? 0 : v;
+                              var raw = m[1].trim();
+                              if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw new Error('Invalid numeric SNMP value');
+                              var v = Number(raw);
+                              if (!isFinite(v) || v < 0) throw new Error('Invalid numeric SNMP value');
+                              return v;
                           }
                       }
-                      return 0;
+                      throw new Error('SNMP outlet value missing');
               master_item:
                 key: mspdu.walk.outlet.energy.raw
               trigger_prototypes:

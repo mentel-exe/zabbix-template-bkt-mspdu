@@ -552,7 +552,7 @@ Jeśli występuje, podnieś próg:
 ```bash
 #!/usr/bin/env bash
 # check-yaml.sh
-FILE="${1:-template_bkt_mspdu.yaml}"
+FILE="${1:-bkt_mspdu_snmp.yaml}"
 
 python3 -c "
 import sys, yaml
@@ -567,28 +567,16 @@ except yaml.YAMLError as e:
 ### Zgodność UUID v4
 
 ```bash
-#!/usr/bin/env bash
-# check-uuid.sh
-FILE="${1:-template_bkt_mspdu.yaml}"
-ERR=0
-
-grep -oP '(?<=uuid: )[0-9a-f]{32}' "$FILE" | while read -r u; do
-    [[ "${u:12:1}" != "4" ]] && { echo "❌ $u — 13. znak != 4"; ERR=1; }
-    [[ ! "${u:16:1}" =~ [89ab] ]] && { echo "❌ $u — 17. znak != 8/9/a/b"; ERR=1; }
-done
-
-DUP=$(grep -oP '(?<=uuid: )[0-9a-f]{32}' "$FILE" | sort | uniq -d)
-[[ -n "$DUP" ]] && { echo "❌ Duplikaty UUID:"; echo "$DUP"; ERR=1; }
-
-[[ $ERR -eq 0 ]] && echo "✅ UUID OK"
+python -m pip install PyYAML==6.0.2
+python scripts/validate.py bkt_mspdu_snmp.yaml pl_bkt_mspdu_snmp.yaml
 ```
 
 ### Uruchomienie
 
 ```bash
-chmod +x check-yaml.sh check-uuid.sh
-./check-yaml.sh template_bkt_mspdu.yaml
-./check-uuid.sh template_bkt_mspdu.yaml
+chmod +x check-yaml.sh
+./check-yaml.sh bkt_mspdu_snmp.yaml
+python scripts/validate.py bkt_mspdu_snmp.yaml pl_bkt_mspdu_snmp.yaml
 ```
 
 ### Generowanie nowego UUID v4
@@ -1229,7 +1217,7 @@ If it does, raise the threshold:
 ```bash
 #!/usr/bin/env bash
 # check-yaml.sh
-FILE="${1:-template_bkt_mspdu.yaml}"
+FILE="${1:-bkt_mspdu_snmp.yaml}"
 
 python3 -c "
 import sys, yaml
@@ -1244,28 +1232,16 @@ except yaml.YAMLError as e:
 ### UUID v4 compliance
 
 ```bash
-#!/usr/bin/env bash
-# check-uuid.sh
-FILE="${1:-template_bkt_mspdu.yaml}"
-ERR=0
-
-grep -oP '(?<=uuid: )[0-9a-f]{32}' "$FILE" | while read -r u; do
-    [[ "${u:12:1}" != "4" ]] && { echo "❌ $u — 13th char != 4"; ERR=1; }
-    [[ ! "${u:16:1}" =~ [89ab] ]] && { echo "❌ $u — 17th char != 8/9/a/b"; ERR=1; }
-done
-
-DUP=$(grep -oP '(?<=uuid: )[0-9a-f]{32}' "$FILE" | sort | uniq -d)
-[[ -n "$DUP" ]] && { echo "❌ Duplicate UUIDs:"; echo "$DUP"; ERR=1; }
-
-[[ $ERR -eq 0 ]] && echo "✅ UUID OK"
+python -m pip install PyYAML==6.0.2
+python scripts/validate.py bkt_mspdu_snmp.yaml pl_bkt_mspdu_snmp.yaml
 ```
 
 ### Running the scripts
 
 ```bash
-chmod +x check-yaml.sh check-uuid.sh
-./check-yaml.sh template_bkt_mspdu.yaml
-./check-uuid.sh template_bkt_mspdu.yaml
+chmod +x check-yaml.sh
+./check-yaml.sh bkt_mspdu_snmp.yaml
+python scripts/validate.py bkt_mspdu_snmp.yaml pl_bkt_mspdu_snmp.yaml
 ```
 
 ### Generating a new UUID v4
@@ -1378,3 +1354,12 @@ outlet discovery, LLD, per-outlet power, power factor, energy monitoring,
 data center monitoring, szablon zabbix listwa zasilająca, monitoring PDU SNMP,
 temperature humidity sensor, snmpwalk 47394, zabbix pdu template free
 </sub>
+
+
+## Audit hardening / Poprawki niezawodności
+
+- Import only one language variant: the UUIDs intentionally identify the same template lineage. / Importuj tylko jeden wariant językowy; UUID identyfikują tę samą linię szablonu.
+- Unnamed outlets are now discovered with a fallback name; missing or invalid readings cause preprocessing errors rather than synthetic zero. / Gniazda bez nazwy są wykrywane; błędne odczyty nie są zastępowane zerem.
+- Calculated outlet power becomes unsupported if any source has no samples in five minutes (division by zero is intentional). Historical values remain; check item status and source freshness. / Moc obliczeniowa przy braku aktualnych danych przechodzi w stan unsupported. Sprawdzaj stan itemów.
+- Test SNMP parsing, sensor disabling, outlet recovery and import in a staging Zabbix 7.4 instance before production. / Przetestuj import i działanie na środowisku testowym.
+- Validation: `python -m pip install PyYAML==6.0.2`, then `python scripts/validate.py bkt_mspdu_snmp.yaml pl_bkt_mspdu_snmp.yaml`. This is structural validation, not a Zabbix import test.
